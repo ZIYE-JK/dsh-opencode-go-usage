@@ -134,11 +134,14 @@
   gap: 6px;
   min-width: 220px;
   padding: 8px 10px;
-  border: 1px solid var(--dsh-color-border, rgba(128, 128, 128, 0.35));
+  /* Fully transparent and borderless, like the chip above it: the readout
+     floats straight on the wallpaper. The Set editor's inputs keep their own
+     box, since an invisible input is unusable. */
+  border: 0;
   border-radius: 8px;
-  background: var(--dsh-color-surface-elevated, #1f1f1f);
+  background: transparent;
   color: var(--dsh-color-text, inherit);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: none;
   font-size: 12px;
 }
 
@@ -175,7 +178,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-top: 1px solid var(--dsh-color-border, rgba(128, 128, 128, 0.25));
+  border-top: 0;
   padding-top: 6px;
   font-size: 11px;
 }
