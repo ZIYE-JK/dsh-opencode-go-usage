@@ -6,6 +6,16 @@
  * through inline styles, so no CSS here manages the floating position. */
 
 .wrap {
+  /* The DSH skin-center adapter paints an "accessory surface" on every
+     direct child of the composer dock slot; opt out through the extension
+     point it documents so this readout floats bare over the wallpaper. */
+  --dsh-composer-accessory-bg: transparent;
+  --dsh-composer-accessory-border: none;
+  --dsh-composer-accessory-shadow: none;
+  --dsh-composer-accessory-blur: 0px;
+  --dsh-composer-accessory-radius: 0;
+  --dsh-composer-accessory-color: inherit;
+  --dsh-composer-accessory-gap: 0px;
   display: inline-flex;
   position: absolute;
   bottom: calc(100% - 1px);
@@ -26,7 +36,7 @@
   padding: 0 8px;
   border: 0;
   border-radius: 999px;
-  background: var(--dsh-color-surface, transparent);
+  background: transparent;
   color: var(--dsh-color-text, inherit);
   font-size: 12px;
   line-height: 1;
@@ -37,7 +47,7 @@
 
 .chip:hover,
 .chipOpen {
-  border-color: var(--dsh-color-accent, rgba(80, 160, 255, 0.7));
+  background: transparent;
 }
 
 .lockBtn {
