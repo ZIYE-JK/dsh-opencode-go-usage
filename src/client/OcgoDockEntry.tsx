@@ -10,6 +10,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import { isOpenCodeGo } from '../provider.ts'
 import type { MaskedConfigView, OcgoUsageView, UsageWindow, UsageWindowKind } from '../types.ts'
@@ -22,6 +23,15 @@ const POLL_MS = 10_000
 
 /** The masked-prefix shown before the last-4 tail of a secret. */
 const MASK = '••••'
+
+/**
+ * First-run resting anchor, in card-relative pixels: the chip's left edge on
+ * the card's left edge, its bottom `gap` px above the card's top. The visible
+ * chip is portalled to <body>, so its pre-measurement DOM box carries no usable
+ * card-relative position (`bottom: 100%` of the viewport sits off-screen); the
+ * stylesheet resting offset cannot be measured any more and is stated here.
+ */
+const DEFAULT_ANCHOR = { x: 0, gap: 2 } as const
 
 /** Same-origin JSON fetch helper. */
 async function ocgoFetch<T>(path: string, init?: RequestInit): Promise<T> {
@@ -153,6 +163,10 @@ export function OcgoDockEntry(props: OcgoDockEntryProps): React.ReactElement | n
   const [wsDraft, setWsDraft] = useState('')
   const [cookieDraft, setCookieDraft] = useState('')
   const wrapRef = useRef<HTMLSpanElement>(null)
+  /** Hidden node kept where the dock slot mounts: card discovery walks the
+   * composer's own DOM from here, while the visible chip lives on <body> so its
+   * `position: fixed` resolves against the viewport, not the composer seat. */
+  const dockAnchorRef = useRef<HTMLSpanElement>(null)
 
   // --- Floating chip: drag, lock, and follow-the-input-card ----------------
   // The chip is positioned by hand (viewport-fixed coordinates) so it stays
@@ -251,16 +265,15 @@ export function OcgoDockEntry(props: OcgoDockEntryProps): React.ReactElement | n
     if (drag.active && drag.moved) return
     let card = cardRef.current
     if (card === null || !document.body.contains(card)) {
-      card = findCard(wrap)
+      card = findCard(dockAnchorRef.current ?? wrap)
       cardRef.current = card
       if (card === null) return
     }
     const cardRect = card.getBoundingClientRect()
     if (anchorRef.current === null) {
-      const wrapRect = wrap.getBoundingClientRect()
       anchorRef.current = {
-        x: legacyLeftRef.current ?? Math.round(wrapRect.left - cardRect.left),
-        gap: Math.round(cardRect.top - wrapRect.bottom),
+        x: legacyLeftRef.current ?? DEFAULT_ANCHOR.x,
+        gap: DEFAULT_ANCHOR.gap,
       }
       saveAnchor()
     }
@@ -282,17 +295,16 @@ export function OcgoDockEntry(props: OcgoDockEntryProps): React.ReactElement | n
   useLayoutEffect(() => {
     const wrap = wrapRef.current
     if (wrap === null) return
-    const card = findCard(wrap)
+    const card = findCard(dockAnchorRef.current ?? wrap)
     if (card === null) return
     cardRef.current = card
     if (anchorRef.current === null) {
-      // First run on this model (or migrating from the pixel offset): take the
-      // spot the chip currently occupies as the anchor.
-      const wrapRect = wrap.getBoundingClientRect()
-      const cardRect = card.getBoundingClientRect()
+      // First run on this model (or migrating from the pixel offset): the chip
+      // is portalled, so its pre-position box is not measurable against the
+      // card; start from the documented resting anchor instead.
       anchorRef.current = {
-        x: legacyLeftRef.current ?? Math.round(wrapRect.left - cardRect.left),
-        gap: Math.round(cardRect.top - wrapRect.bottom),
+        x: legacyLeftRef.current ?? DEFAULT_ANCHOR.x,
+        gap: DEFAULT_ANCHOR.gap,
       }
       saveAnchor()
     }
@@ -446,7 +458,7 @@ export function OcgoDockEntry(props: OcgoDockEntryProps): React.ReactElement | n
     event.preventDefault()
     let card = cardRef.current
     if (card === null || !document.body.contains(card)) {
-      card = findCard(wrap)
+      card = findCard(dockAnchorRef.current ?? wrap)
       cardRef.current = card
     }
     // Pin the chip exactly where it is drawn before the first move: an
@@ -556,6 +568,29 @@ export function OcgoDockEntry(props: OcgoDockEntryProps): React.ReactElement | n
   const t = props.t
   const sep = ` ${t('ocgo.sep')} `
 
+  /**
+   * Mount the dock chip on <body> rather than inline in the dock slot.
+   *
+   * DSH 0.2.2 paints `will-change: transform` on the sticky composer seat, and
+   * a transform-creating property makes that seat the containing block for
+   * every `position: fixed` descendant. An inline fixed chip is therefore
+   * resolved against the seat instead of the viewport: it lands outside the
+   * seat, its out-of-flow box stretches the conversation scroller (so the
+   * composer card jitters and can be scrolled up), and the follower loop feeds
+   * that geometry back into itself every frame. A body-level portal has no
+   * such ancestor, so fixed keeps meaning "viewport".
+   *
+   * The hidden anchor stays behind in the dock: `findCard` walks the
+   * composer's own subtree, which the portalled chip is no longer part of.
+   * @param chip - the positioned chip wrapper to mount.
+   */
+  const mountChip = (chip: React.ReactElement): React.ReactElement => (
+    <>
+      <span ref={dockAnchorRef} hidden aria-hidden="true" data-ocgo-dock-anchor="" />
+      {createPortal(chip, document.body)}
+    </>
+  )
+
   // Hidden whenever the live provider is not opencode-go — the pi-ocgo-usage
   // behaviour: switching to e.g. DeepSeek official hides the chip within one
   // poll interval, so no other provider's user sees OpenCode Go numbers.
@@ -569,7 +604,7 @@ export function OcgoDockEntry(props: OcgoDockEntryProps): React.ReactElement | n
   // Error state: the chip opens the Set editor directly so a stale cookie can
   // be replaced in place; clicking outside (or Esc) confirms the write.
   if (error !== null) {
-    return (
+    return mountChip(
       <span
         className={css.wrap}
         ref={wrapRef}
@@ -621,8 +656,7 @@ export function OcgoDockEntry(props: OcgoDockEntryProps): React.ReactElement | n
             </span>
           </span>
         )}
-      </span>
-    )
+      </span>)
   }
 
   // TS: after the error early-return, `view` is a non-null success snapshot.
@@ -690,7 +724,7 @@ export function OcgoDockEntry(props: OcgoDockEntryProps): React.ReactElement | n
     )
   }
 
-  return (
+  return mountChip(
     <span
       className={css.wrap}
       ref={wrapRef}
@@ -819,6 +853,5 @@ export function OcgoDockEntry(props: OcgoDockEntryProps): React.ReactElement | n
           )}
         </span>
       )}
-    </span>
-  )
+    </span>)
 }
