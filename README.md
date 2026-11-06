@@ -85,8 +85,8 @@ dsh plugin --profile web add github:ZIYE-JK/dsh-opencode-go-usage
 ### 从 tarball 安装
 
 ```sh
-pnpm pack            # 在本仓库内 → dsh-ocgo-usage-0.2.1.tgz
-dsh plugin --profile web add ./dsh-ocgo-usage-0.2.1.tgz
+pnpm pack            # 在本仓库内 → dsh-ocgo-usage-0.2.2.tgz
+dsh plugin --profile web add ./dsh-ocgo-usage-0.2.2.tgz
 ```
 
 ### 本地开发安装
@@ -213,6 +213,13 @@ pnpm test          # vitest run（官方接口解析 / 控制台解析 / 配置�
 构建配置（`shared/tsdown.client.ts`）改编自 [dsh-balance-meter](https://github.com/Ghost011118/dsh-balance-meter)（BSD-3-Clause），后者是官方 DSH `packages/client/tsdown.client.ts` 的副本——它产出 web shell 模块表所需的 `window.__ModuleLoader__.load({id, factory})` 闭包工厂产物。
 
 ## 更新日志
+
+### 0.2.2
+
+- **修复：DSH 0.2.2-rc.1 升级后输入框卡片抖动、可上移。** 新版 DSH 给 sticky 输入区容器加了 `will-change: transform`，这会让它成为 `position: fixed` 后代的包含块；挂在输入区里的芯片因此被按容器定位、落到视口外，它的盒外流又计入对话滚动高度（+470px），每帧跟随的 rAF 读到被滚动的卡片再写回位置，形成自激振荡。
+- 芯片改用 `createPortal` 挂到 `document.body`，`position: fixed` 重新按视口解析；原 slot 里保留一个 `hidden` 锚点，卡片发现（`findCard`）继续沿输入区 DOM 工作。
+- 首次校准改用固定默认锚点（portal 前的盒子已不可测量）；新增 `src/client/react-dom.d.ts` 只声明 `createPortal`，不引入 `@types/react-dom`。
+- 验证：`tsc -b` 通过、vitest 78/78；在复刻 DSH 0.2.2 输入区 DOM 的 A/B harness 中，旧包的卡片每帧 622↔152、`scrollHeight` 1750↔2220，新包恒为 622 / 1750。
 
 ### 0.2.1
 

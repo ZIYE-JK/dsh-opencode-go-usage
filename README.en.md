@@ -85,8 +85,8 @@ Because `lib/` is committed to the repository, pnpm installs the built package d
 ### From tarball
 
 ```sh
-pnpm pack            # inside this repo → dsh-ocgo-usage-0.2.1.tgz
-dsh plugin --profile web add ./dsh-ocgo-usage-0.2.1.tgz
+pnpm pack            # inside this repo → dsh-ocgo-usage-0.2.2.tgz
+dsh plugin --profile web add ./dsh-ocgo-usage-0.2.2.tgz
 ```
 
 ### Local development install
@@ -213,6 +213,13 @@ pnpm test          # vitest run (Go API parser / console parser / config + crede
 The build config (`shared/tsdown.client.ts`) is adapted from [dsh-balance-meter](https://github.com/Ghost011118/dsh-balance-meter) (BSD-3-Clause), itself a copy of the official DSH `packages/client/tsdown.client.ts` — it produces the closure-factory artifacts that the web shell's module table (`window.__ModuleLoader__.load({id, factory})`) requires.
 
 ## Changelog
+
+### 0.2.2
+
+- **Fixed: the composer card jittered and could be scrolled up after the DSH 0.2.2-rc.1 update.** The new DSH paints `will-change: transform` on the sticky composer seat, which makes that seat the containing block for `position: fixed` descendants. The chip mounted inside the seat was positioned against the seat instead of the viewport, landed outside it, and its out-of-flow box stretched the conversation scroller by 470px; the per-frame follower then re-read the moved card and wrote the position back, feeding a frame-by-frame oscillation.
+- The chip is now mounted on `document.body` with `createPortal`, so `fixed` resolves against the viewport again; a hidden in-slot anchor keeps card discovery (`findCard`) walking the composer's own DOM.
+- The first-run calibration now starts from a fixed default anchor (the portalled box has no measurable pre-position); added `src/client/react-dom.d.ts` declaring only `createPortal`, so no `@types/react-dom` dependency is needed.
+- Verified: `tsc -b` clean and vitest 78/78; in an A/B harness on a replica of the 0.2.2 composer DOM the old bundle oscillated 622↔152 with `scrollHeight` 1750↔2220 while the new bundle stays at 622 / 1750.
 
 ### 0.2.1
 
