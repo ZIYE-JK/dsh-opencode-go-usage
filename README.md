@@ -85,8 +85,8 @@ dsh plugin --profile web add github:ZIYE-JK/dsh-opencode-go-usage
 ### 从 tarball 安装
 
 ```sh
-pnpm pack            # 在本仓库内 → dsh-ocgo-usage-0.2.2.tgz
-dsh plugin --profile web add ./dsh-ocgo-usage-0.2.2.tgz
+pnpm pack            # 在本仓库内 → dsh-ocgo-usage-0.2.3.tgz
+dsh plugin --profile web add ./dsh-ocgo-usage-0.2.3.tgz
 ```
 
 ### 本地开发安装
@@ -213,6 +213,12 @@ pnpm test          # vitest run（官方接口解析 / 控制台解析 / 配置�
 构建配置（`shared/tsdown.client.ts`）改编自 [dsh-balance-meter](https://github.com/Ghost011118/dsh-balance-meter)（BSD-3-Clause），后者是官方 DSH `packages/client/tsdown.client.ts` 的副本——它产出 web shell 模块表所需的 `window.__ModuleLoader__.load({id, factory})` 闭包工厂产物。
 
 ## 更新日志
+
+### 0.2.3
+
+- **修复：DSH 0.2.2-rc.1 起插件被兼容性闸门拒绝，用量贴片异常（宿主半未挂载、接口 404）。** 插件没有 `engines.dsh`，闸门于是回退到 `peerDependencies`：`@deepseek-ai/dsh-client-connection` / `@deepseek-ai/dsh-host-webserver` 的 `^0.1.0-rc.6` 不满足运行时的 `0.2.2-rc.1`，profile 启动时就拒绝这一行；随后插件管理器的 profile 重写又把它从 `dsh.profile.bundles` 里移除。
+- 新增 `engines.dsh: ^0.1.0-rc.6 || ^0.2.0-0`，两个 dsh peer 范围扩到同一区间；闸门见到 `engines.dsh` 后只按它判断，不再需要逐版本 `allow-version` 豁免。
+- 本版本只改包元数据，插件代码与 `lib/` 不变。
 
 ### 0.2.2
 

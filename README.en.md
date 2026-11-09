@@ -85,8 +85,8 @@ Because `lib/` is committed to the repository, pnpm installs the built package d
 ### From tarball
 
 ```sh
-pnpm pack            # inside this repo → dsh-ocgo-usage-0.2.2.tgz
-dsh plugin --profile web add ./dsh-ocgo-usage-0.2.2.tgz
+pnpm pack            # inside this repo → dsh-ocgo-usage-0.2.3.tgz
+dsh plugin --profile web add ./dsh-ocgo-usage-0.2.3.tgz
 ```
 
 ### Local development install
@@ -213,6 +213,12 @@ pnpm test          # vitest run (Go API parser / console parser / config + crede
 The build config (`shared/tsdown.client.ts`) is adapted from [dsh-balance-meter](https://github.com/Ghost011118/dsh-balance-meter) (BSD-3-Clause), itself a copy of the official DSH `packages/client/tsdown.client.ts` — it produces the closure-factory artifacts that the web shell's module table (`window.__ModuleLoader__.load({id, factory})`) requires.
 
 ## Changelog
+
+### 0.2.3
+
+- **Fixed: the DSH compatibility gate denies the plugin on 0.2.2-rc.1, so the usage chip misbehaves (host half unmounted, endpoint 404).** The plugin had no `engines.dsh`, so the gate fell back to `peerDependencies`: `@deepseek-ai/dsh-client-connection` / `@deepseek-ai/dsh-host-webserver` at `^0.1.0-rc.6` do not accept the running `0.2.2-rc.1`, so profile startup denied the row; a later plugin-manager profile rewrite then dropped it from `dsh.profile.bundles`.
+- Added `engines.dsh: ^0.1.0-rc.6 || ^0.2.0-0` and widened both dsh peer ranges to the same interval; when `engines.dsh` is present the gate judges by it alone, so no per-version `allow-version` exemption is needed any more.
+- This release only changes package metadata; the plugin code and `lib/` are unchanged.
 
 ### 0.2.2
 
