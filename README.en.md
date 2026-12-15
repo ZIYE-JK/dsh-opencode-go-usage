@@ -85,8 +85,8 @@ Because `lib/` is committed to the repository, pnpm installs the built package d
 ### From tarball
 
 ```sh
-pnpm pack            # inside this repo → dsh-ocgo-usage-0.2.3.tgz
-dsh plugin --profile web add ./dsh-ocgo-usage-0.2.3.tgz
+pnpm pack            # inside this repo → dsh-ocgo-usage-0.2.4.tgz
+dsh plugin --profile web add ./dsh-ocgo-usage-0.2.4.tgz
 ```
 
 ### Local development install
@@ -213,6 +213,13 @@ pnpm test          # vitest run (Go API parser / console parser / config + crede
 The build config (`shared/tsdown.client.ts`) is adapted from [dsh-balance-meter](https://github.com/Ghost011118/dsh-balance-meter) (BSD-3-Clause), itself a copy of the official DSH `packages/client/tsdown.client.ts` — it produces the closure-factory artifacts that the web shell's module table (`window.__ModuleLoader__.load({id, factory})`) requires.
 
 ## Changelog
+
+### 0.2.4
+
+- **Fix: the compatibility gate rejected the plugin from DSH 0.3.0-rc.2 on (`incompatible-version`), so the dock chip disappeared and `/api/ocgo-usage` returned 404.** The `engines.dsh: ^0.1.0-rc.6 || ^0.2.0-0` written by 0.2.3 does not cover 0.3.x; the gate reads `engines.dsh` alone and rejected the whole row, after which the plugin manager's profile rewrite dropped it from `dsh.profile.bundles`.
+- Audited every plugin-facing surface of 0.3.0-rc.2; the host half and the browser half both need **no code change**: the `webServer` service name and the `register({ kind: 'exact', path, handler })` contract are unchanged; the `conversation.composer.dock` slot, `ctx.locale.register(ns, { zh, en })`, the `ctx.slots.register({ name, id, order, locale, inject }, Cmp)` signature, and the `sessions` `modelSelection` projection (`binding(id).session.projections.faceOf('modelSelection')`) are all unchanged; the `window.__ModuleLoader__.load({ id, factory })` boot protocol is unchanged; `react` / `react-dom` / `react/jsx-runtime` still come from the `@deepseek-ai/dsh-client-ui-react` module table; and all four injected client services (`slots`, `locale`, `conversation`, `connection`) still have providers in 0.3.0-rc.2.
+- Added `engines.dsh: ... || ^0.3.0-rc.2` and widened both dsh peers to the same range, matching the 0.2.3 pattern (once `engines.dsh` exists the gate reads it alone, so no per-version `allow-version` exemption is needed). This release changes package metadata only; `src/` and `lib/` are untouched.
+- Known leftovers, none of which affect runtime: `dsh.client.inject` still lists `@deepseek-ai/dsh-client-runtime`, removed in 0.3.x (the module graph silently skips unknown names); `src/client/index.ts` still imports its `ClientContext` type from that package (type-only, erased at build time); and the installed plugin copy does not include `shared/` (the published package's `files` list omits that directory), so `lib/` was not rebuilt in this change.
 
 ### 0.2.3
 

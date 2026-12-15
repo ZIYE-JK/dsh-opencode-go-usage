@@ -85,8 +85,8 @@ dsh plugin --profile web add github:ZIYE-JK/dsh-opencode-go-usage
 ### 从 tarball 安装
 
 ```sh
-pnpm pack            # 在本仓库内 → dsh-ocgo-usage-0.2.3.tgz
-dsh plugin --profile web add ./dsh-ocgo-usage-0.2.3.tgz
+pnpm pack            # 在本仓库内 → dsh-ocgo-usage-0.2.4.tgz
+dsh plugin --profile web add ./dsh-ocgo-usage-0.2.4.tgz
 ```
 
 ### 本地开发安装
@@ -213,6 +213,13 @@ pnpm test          # vitest run（官方接口解析 / 控制台解析 / 配置�
 构建配置（`shared/tsdown.client.ts`）改编自 [dsh-balance-meter](https://github.com/Ghost011118/dsh-balance-meter)（BSD-3-Clause），后者是官方 DSH `packages/client/tsdown.client.ts` 的副本——它产出 web shell 模块表所需的 `window.__ModuleLoader__.load({id, factory})` 闭包工厂产物。
 
 ## 更新日志
+
+### 0.2.4
+
+- **修复：DSH 0.3.0-rc.2 起插件被兼容性闸门拒绝（`incompatible-version`），用量贴片消失、`/api/ocgo-usage` 404。** 0.2.3 写入的 `engines.dsh: ^0.1.0-rc.6 || ^0.2.0-0` 不覆盖 0.3.x，闸门只按 `engines.dsh` 判断，于是整行被拒；随后插件管理器的 profile 重写又把它从 `dsh.profile.bundles` 里移除。
+- 逐项核对 0.3.0-rc.2 的插件接口面，确认宿主半与浏览器半均**无需改代码**：`webServer` 服务名与 `register({ kind: 'exact', path, handler })` 契约不变；插槽 `conversation.composer.dock`、`ctx.locale.register(ns, { zh, en })`、`ctx.slots.register({ name, id, order, locale, inject }, Cmp)` 签名、`sessions` 的 `modelSelection` 投影（`binding(id).session.projections.faceOf('modelSelection')`）全部不变；`window.__ModuleLoader__.load({ id, factory })` 启动协议不变；`react` / `react-dom` / `react/jsx-runtime` 仍由 `@deepseek-ai/dsh-client-ui-react` 的模块表提供；客户端四个注入服务 `slots` / `locale` / `conversation` / `connection` 在 0.3.0-rc.2 中均有人提供。
+- 新增 `engines.dsh: ... || ^0.3.0-rc.2`，两个 dsh peer 范围扩到同一区间（写法与 0.2.3 一致：闸门见 `engines.dsh` 后只按它判断，不再需要逐版本 `allow-version` 豁免）。本版本只改包元数据，`src/` 与 `lib/` 不变。
+- 已知遗留（均不影响运行）：`dsh.client.inject` 仍列着 0.3.x 已移除的 `@deepseek-ai/dsh-client-runtime`（模块图对未知名字静默跳过）；`src/client/index.ts` 的 `ClientContext` 类型仍从该包导入（纯类型、构建期擦除）；已安装的插件副本不含 `shared/`（发布包的 `files` 未包含该目录），故本次未重建 `lib/`。
 
 ### 0.2.3
 
