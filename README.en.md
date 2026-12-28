@@ -85,8 +85,8 @@ Because `lib/` is committed to the repository, pnpm installs the built package d
 ### From tarball
 
 ```sh
-pnpm pack            # inside this repo → dsh-ocgo-usage-0.2.4.tgz
-dsh plugin --profile web add ./dsh-ocgo-usage-0.2.4.tgz
+pnpm pack            # inside this repo → dsh-ocgo-usage-0.2.5.tgz
+dsh plugin --profile web add ./dsh-ocgo-usage-0.2.5.tgz
 ```
 
 ### Local development install
@@ -213,6 +213,13 @@ pnpm test          # vitest run (Go API parser / console parser / config + crede
 The build config (`shared/tsdown.client.ts`) is adapted from [dsh-balance-meter](https://github.com/Ghost011118/dsh-balance-meter) (BSD-3-Clause), itself a copy of the official DSH `packages/client/tsdown.client.ts` — it produces the closure-factory artifacts that the web shell's module table (`window.__ModuleLoader__.load({id, factory})`) requires.
 
 ## Changelog
+
+### 0.2.5
+
+- **Fix: the compatibility gate rejected the plugin from DSH 0.4.0-rc.1 on (`incompatible-version`).** The `engines.dsh` written by 0.2.4 stops at `^0.3.0-rc.2` and does not cover 0.4.x; this release widens `engines.dsh` and both DSH peer ranges to `... || ^0.4.0-rc.1`.
+- Removed the `@deepseek-ai/dsh-client-runtime` remnant (that package was deleted in DSH 0.3.x): the `ClientContext` type now comes from `@deepseek-ai/cordis`; the package is gone from `dsh.client.inject` and devDependencies; the client inject list now names `@deepseek-ai/dsh-client-ui-renderer`, the 0.4 provider of the `slots` service (and the source of its types); the stale runtime external exemption was dropped from the build config.
+- Audited the 0.4.0-rc.1 surfaces: the `conversation.composer.dock` slot is still declared by `dsh-client-ui-conversation`; `ctx.slots.register({ name, id, order, locale, inject }, Cmp)`, `ctx.locale.register(ns, { zh, en })`, `ctx.webServer.register({ kind: 'exact', path, handler })`, `sessions.binding(id).session.projections.faceOf('modelSelection')` and the `window.__ModuleLoader__.load({ id, factory })` boot protocol are unchanged; `react` / `react-dom` / `react/jsx-runtime` still come from the `@deepseek-ai/dsh-client-ui-react` module table.
+- Dev dependencies were bumped to DSH 0.4.0-rc.1; `pnpm typecheck` and `pnpm build` pass and vitest passes 78/78; the rebuilt `lib/` no longer references `dsh-client-runtime`, and the client bundle only requires `react` / `react-dom` / `react/jsx-runtime`.
 
 ### 0.2.4
 

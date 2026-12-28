@@ -18,7 +18,7 @@
  * pi-ocgo-usage.
  * @module dsh-ocgo-usage/client
  */
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client';
+import type { Context as ClientContext } from '@deepseek-ai/cordis';
 import { type OcgoKey } from './locales.ts';
 export { OCGO_PROVIDER } from '../provider.ts';
 export { OcgoDockEntry, formatDuration } from './OcgoDockEntry.tsx';

@@ -85,8 +85,8 @@ dsh plugin --profile web add github:ZIYE-JK/dsh-opencode-go-usage
 ### 从 tarball 安装
 
 ```sh
-pnpm pack            # 在本仓库内 → dsh-ocgo-usage-0.2.4.tgz
-dsh plugin --profile web add ./dsh-ocgo-usage-0.2.4.tgz
+pnpm pack            # 在本仓库内 → dsh-ocgo-usage-0.2.5.tgz
+dsh plugin --profile web add ./dsh-ocgo-usage-0.2.5.tgz
 ```
 
 ### 本地开发安装
@@ -213,6 +213,13 @@ pnpm test          # vitest run（官方接口解析 / 控制台解析 / 配置�
 构建配置（`shared/tsdown.client.ts`）改编自 [dsh-balance-meter](https://github.com/Ghost011118/dsh-balance-meter)（BSD-3-Clause），后者是官方 DSH `packages/client/tsdown.client.ts` 的副本——它产出 web shell 模块表所需的 `window.__ModuleLoader__.load({id, factory})` 闭包工厂产物。
 
 ## 更新日志
+
+### 0.2.5
+
+- **修复：DSH 0.4.0-rc.1 起插件被兼容性闸门拒绝（`incompatible-version`）。** 0.2.4 写入的 `engines.dsh` 止于 `^0.3.0-rc.2`，不覆盖 0.4.x；本版将 `engines.dsh` 与两个 DSH peer 范围扩到 `... || ^0.4.0-rc.1`。
+- 清理 DSH 0.3.x 已删除的 `@deepseek-ai/dsh-client-runtime`：`ClientContext` 类型改从 `@deepseek-ai/cordis` 导入，从 `dsh.client.inject` 与 devDependencies 中移除；客户端注入补上 0.4 的 `slots` 服务提供者 `@deepseek-ai/dsh-client-ui-renderer`（同时作为类型来源）；构建配置移除遗留的 runtime external 豁免。
+- 逐项核对 0.4.0-rc.1 接口面：`conversation.composer.dock` 插槽仍由 `dsh-client-ui-conversation` 声明；`ctx.slots.register({ name, id, order, locale, inject }, Cmp)`、`ctx.locale.register(ns, { zh, en })`、`ctx.webServer.register({ kind: 'exact', path, handler })`、`sessions.binding(id).session.projections.faceOf('modelSelection')`、`window.__ModuleLoader__.load({ id, factory })` 均不变；`react` / `react-dom` / `react/jsx-runtime` 仍由 `@deepseek-ai/dsh-client-ui-react` 的模块表提供。
+- 开发依赖升级到 DSH 0.4.0-rc.1；`pnpm typecheck`、`pnpm build` 通过，vitest 78/78 通过；重建后的 `lib/` 不再引用 `dsh-client-runtime`，客户端只 require `react` / `react-dom` / `react/jsx-runtime`。
 
 ### 0.2.4
 
